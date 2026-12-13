@@ -23,6 +23,10 @@ jobs:
           for p in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION SCHEDULE_EXACT_ALARM; do
             sed -i "s|</manifest>|<uses-permission android:name=\"android.permission.$p\" /></manifest>|" android/app/src/main/AndroidManifest.xml
           done
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y librsvg2-bin
+      - run: rsvg-convert -w 1024 -h 1024 assets/logo.svg -o assets/logo.png
+      - run: npx --yes @capacitor/assets@3 generate --android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
