@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,6 +16,7 @@ jobs:
           java-version: 21
       - run: npm install
       - run: cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
+      - run: echo "const APP_VERSION = ${{ github.run_number }};" > www/version.js
       - run: npx cap add android
       - name: Add permissions
         run: |
@@ -26,3 +29,9 @@ jobs:
         with:
           name: adhan-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd www && zip -r ../www.zip .)
+          gh release create v${{ github.run_number }} www.zip android/app/build/outputs/apk/debug/app-debug.apk --title "v${{ github.run_number }}" --notes "update" --latest

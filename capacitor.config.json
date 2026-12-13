@@ -1,1 +1,6 @@
-{ "appId": "com.myapp.adhan", "appName": "أذان", "webDir": "www" }
+{
+  "appId": "com.myapp.adhan",
+  "appName": "أذان",
+  "webDir": "www",
+  "plugins": { "CapacitorUpdater": { "autoUpdate": false, "statsUrl": "" } }
+}
