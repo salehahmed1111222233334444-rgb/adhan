@@ -6,7 +6,7 @@
   if (!res.ok) return;
   const tag = (await res.json()).tag_name;
   const { build } = await p.App.getInfo();
-  if (Number(tag.slice(1)) <= Number(build)) return;
+  const isNew = Number(tag.slice(1)) > Number(build);
   const button = document.createElement('button');
   button.textContent = 'ثبّت آخر APK';
   button.style.marginTop = '12px';
