@@ -20,7 +20,7 @@ jobs:
       - run: npx cap add android
       - name: Add permissions
         run: |
-          for p in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION SCHEDULE_EXACT_ALARM; do
+          for p in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION SCHEDULE_EXACT_ALARM REQUEST_INSTALL_PACKAGES; do
             sed -i "s|</manifest>|<uses-permission android:name=\"android.permission.$p\" /></manifest>|" android/app/src/main/AndroidManifest.xml
           done
       - run: sudo apt-get update
@@ -28,6 +28,8 @@ jobs:
       - run: rsvg-convert -w 1024 -h 1024 assets/logo.svg -o assets/logo.png
       - run: npx --yes @capacitor/assets@3 generate --android
       - run: npx cap sync android
+      - run: mkdir -p ~/.android && echo "${{ secrets.DEBUG_KEYSTORE }}" | base64 -d > ~/.android/debug.keystore
+      - run: sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
